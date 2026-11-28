@@ -1,599 +1,194 @@
-╔══════════════════════════════════════════════════════════════════════════════╗
-║                                                                              ║
-║   █████╗ ███╗   ██╗██╗   ██╗███████╗███████╗██╗  ██╗ █████╗                  ║
-║  ██╔══██╗████╗  ██║██║   ██║██╔════╝██╔════╝██║  ██║██╔══██╗                 ║
-║  ███████║██╔██╗ ██║██║   ██║█████╗  ███████╗███████║███████║                 ║
-║  ██╔══██║██║╚██╗██║╚██╗ ██╔╝██╔══╝  ╚════██║██╔══██║██╔══██║                 ║
-║  ██║  ██║██║ ╚████║ ╚████╔╝ ███████╗███████║██║  ██║██║  ██║                 ║
-║  ╚═╝  ╚═╝╚═╝  ╚═══╝  ╚═══╝  ╚══════╝╚══════╝╚═╝  ╚═╝╚═╝  ╚═╝                 ║
-║                                                                              ║
-║        ⚡ Local-first AI • Ultra-low-latency • Privacy by design ⚡           ║
-║                                                                              ║
-╚══════════════════════════════════════════════════════════════════════════════╝
 <div align="center">
 
-### 🎯 **On-device intelligence infrastructure** where search, AI models, and agentic tasks run entirely on the user's machine. 
+<img src="https://raw.githubusercontent.com/anvesha-systems/.github/main/profile/banner.png" alt="Anvesha Systems: local-first AI search" width="100%"/>
 
-```ascii
-┌─────────────────────────────────────────────────────────────┐
-│  We focus on:  custom protocols • deterministic execution    │
-│               explicit control • systems-level correctness   │
-└─────────────────────────────────────────────────────────────┘
-```
+### Local-first AI search: retrieval and LLM inference running on your own machine
 
-> ### ⚠️ **CORE RULE:** *If it can't work offline, it doesn't ship.*
+**Rust · Tokio · WebAssembly · llama.cpp · LoRA · a custom binary IPC protocol**
+
+[Website](https://anvesha-systems.github.io/anvesha) · [`nerve-ipc`](https://crates.io/crates/nerve-ipc) · [`nerve-ipc-core`](https://crates.io/crates/nerve-ipc-core)
 
 </div>
 
 ---
 
-<br>
+## The idea
 
-## 🔴 **THE PROBLEM WITH MODERN AI**
+AI assistants usually ship your context to a server: the page you're on, what you've highlighted, what you ask. Anvesha keeps that context on your machine.
 
-<div align="center">
-
-```diff
-Modern AI systems make dangerous assumptions:
-```
-
-</div>
-
-<table>
-<tr>
-<td width="25%" align="center">
-<img width="80" src="https://raw.githubusercontent.com/microsoft/fluentui-emoji/main/assets/Cloud/3D/cloud_3d.png"/>
-
-**☁️ CLOUD DEPENDENCY**
-
-Data must leave your device
-
-</td>
-<td width="25%" align="center">
-<img width="80" src="https://raw.githubusercontent.com/microsoft/fluentui-emoji/main/assets/Locked/3D/locked_3d.png"/>
-
-**🔒 OPAQUE AGENTS**
-
-Black box operations
-
-</td>
-<td width="25%" align="center">
-<img width="80" src="https://raw.githubusercontent.com/microsoft/fluentui-emoji/main/assets/Eyes/3D/eyes_3d.png"/>
-
-**👁️ SURVEILLANCE**
-
-Constant data collection
-
-</td>
-<td width="25%" align="center">
-<img width="80" src="https://raw.githubusercontent.com/microsoft/fluentui-emoji/main/assets/Broken Heart/3D/broken-heart_3d.png"/>
-
-**💔 FALSE TRADE-OFF**
-
-Privacy vs Convenience
-
-</td>
-</tr>
-</table>
-
-<br>
-
-<div align="center">
-
-### 🟢 **WE REJECT THESE ASSUMPTIONS**
-
-```
-┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
-┃  Anvesha Systems builds local, inspectable, and         ┃
-┃  controllable intelligence — enforced by architecture,   ┃
-┃  not by policy or promises.                              ┃
-┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
-```
-
-</div>
-
-<br>
+- **Inference runs locally.** A Rust daemon runs the model through Ollama or embedded llama.cpp. Nothing goes to a model API.
+- **The privacy boundary is enforced in code.** The page URL, title, selected text and page content never leave the daemon. Only the query reaches web search.
+- **Every request can be cancelled.** A request can be streamed, observed and cancelled at any point, with strict limits at every layer.
 
 ---
 
-<br>
-
-<div align="center">
-
-## 🚀 **THE ANVESHA SYSTEMS STACK**
-
-</div>
-
-<br>
-
-### `[1]` 🔗 **NERVE — The Local AI Communication Core**
-
-<div align="center">
-
-```
-    ┌─────────────┐         ┌─────────────┐         ┌─────────────┐         ┌─────────────┐
-    │   BROWSER   │◄───────►│   SEARCH    │◄───────►│  LOCAL LLM  │◄───────►│   AGENTS    │
-    │      🌐     │   IPC   │   ENGINE    │   IPC   │     🧠      │   IPC   │     🤖      │
-    └─────────────┘         └─────────────┘         └─────────────┘         └─────────────┘
-           │                       │                        │                       │
-           └───────────────────────┴────────────────────────┴───────────────────────┘
-                                          │
-                                    ╔═══════════╗
-                                    ║   NERVE   ║  ← Binary, ultra-low-latency IPC
-                                    ╚═══════════╝     Unix Domain Sockets
-```
-
-</div>
-
-<br>
-
-<details open>
-<summary><b>⚙️ Technical Specifications</b></summary>
-
-<br>
-
-| Property | Implementation | Why It Matters |
-|:---------|:---------------|:---------------|
-| 🔌 **Transport** | Unix domain sockets | `Local-only, no network exposure` |
-| 🌊 **Architecture** | Streaming-first | `Real-time tokens & events` |
-| ⚡ **Cancellation** | Immediate & cooperative | `Stop execution instantly` |
-| 🎯 **Performance** | Deterministic | `Predictable latency` |
-| 🚫 **Dependencies** | Zero network | `100% offline capable` |
-
-</details>
-
-<br>
-
-### `[2]` 🧠 **LOCAL AI EXECUTION LAYER**
-
-<br>
-
-<div align="center">
-
-| ✅ **What Happens** | ❌ **What Doesn't Happen** |
-|:-------------------|:---------------------------|
-| 💻 Local LLM inference on your device | ☁️ ~~Remote server processing~~ |
-| 🌊 Real-time token streaming | 📤 ~~Data uploads~~ |
-| ⏱️ Hard execution limits | 📊 ~~Usage telemetry~~ |
-| 🛑 Kill switches & cancellation | 🕵️ ~~Silent monitoring~~ |
-
-</div>
-
-<br>
-
-<div align="center">
-
-```
-╔════════════════════════════════════════════════════════════╗
-║  🛡️  YOUR DATA NEVER LEAVES YOUR MACHINE — BY DESIGN  🛡️  ║
-╚════════════════════════════════════════════════════════════╝
-```
-
-</div>
-
-<br>
-
-### `[3]` 🤖 **AGENTIC TASK INFRASTRUCTURE**
-
-<br>
-
-> **Philosophy:** *Agents should be tools — not autonomous black boxes.*
-
-<br>
-
-<div align="center">
+## Architecture
 
 ```mermaid
-%%{init: {'theme':'dark'}}%%
-stateDiagram-v2
-    [*] --> TaskInitiated: User Request
-    TaskInitiated --> Streaming: Execute
-    Streaming --> Observable: Monitor
-    Observable --> Streaming: Continue
-    Observable --> Cancelled: User Cancels
-    Observable --> Completed: Finished
-    Cancelled --> [*]
-    Completed --> [*]
-    
-    note right of TaskInitiated: Explicit start
-    note right of Streaming: Token-by-token
-    note right of Observable: Full visibility
-    note right of Cancelled: Immediate stop
+flowchart LR
+    subgraph Browser["Browser"]
+        EXT["Extension UI"]
+        TS["anvesha-extension-core<br/>TypeScript"]
+        WASM["anvesha-client-core<br/>Rust → WASM"]
+        EXT --> TS --> WASM
+    end
+
+    subgraph Machine["User's machine — 127.0.0.1 only"]
+        NC["nerve-ipc-core<br/>auth · dispatch · lifecycle"]
+        subgraph Daemon["anvesha-daemon (Rust / Tokio)"]
+            CTX["BrowserContext<br/>privacy boundary"]
+            ORCH["Orchestrator"]
+            L1["L1 planner<br/>LoRA · temp 0.1"]
+            L2["L2 generator<br/>LoRA · temp 0.8"]
+            AS["AdapterStore<br/>atomic hot-swap"]
+        end
+        LLM["Local model<br/>Ollama or embedded llama.cpp"]
+    end
+
+    SEARCH["Web search<br/>Brave API · Anvesha Search"]
+
+    WASM -- "NERVE binary frames<br/>WebSocket + token auth" --> NC
+    NC --> ORCH
+    ORCH --> CTX
+    ORCH --> L1
+    ORCH --> L2
+    L1 --> LLM
+    L2 --> LLM
+    AS -. "active adapters" .-> LLM
+    ORCH -- "derived query only" --> SEARCH
 ```
 
-</div>
+### One request, end to end
 
-<br>
+```mermaid
+sequenceDiagram
+    autonumber
+    participant B as Browser (WASM client)
+    participant D as anvesha-daemon
+    participant M as Local LLM
+    participant S as Web search
 
-**Control Primitives:**
-
-```rust
-// Explicit task lifecycle
-start()  →  stream()  →  observe()  →  done() | cancel()
-  ↓           ↓            ↓              ↓
-✅ Clear   ✅ Real-time  ✅ Visible   ✅ Controlled
+    B->>D: SEARCH_QUERY with query and page context (NERVE frame)
+    Note over D: BrowserContext stays in the daemon
+    D->>M: L1 planner: does this need a web search?
+    M-->>D: retrieval plan (JSON)
+    opt search needed
+        D->>S: derived query only (no URL, title or page text)
+        S-->>D: results
+        D-->>B: SEARCH_RESULT
+    end
+    D->>M: L2 generator: answer from context and results
+    loop token stream
+        M-->>D: token
+        D-->>B: AI_TOKEN (streamed)
+    end
+    B--)D: CANCEL (at any point)
+    D-->>B: FINAL
 ```
-
-<br>
 
 ---
 
-<br>
+## NERVE: the protocol underneath
 
-<div align="center">
+Every component talks over **NERVE**, a binary IPC protocol built for local AI traffic, not general-purpose RPC.
 
-## ✅ **WHAT'S BUILT & TESTED**
-
-```
-████████████████████████████████████████ 100% Core Infrastructure STABLE
-```
-
-</div>
-
-<br>
-
-<table>
-<tr>
-<td width="33%" valign="top">
-
-#### 🟢 **PROTOCOL LAYER**
-
-- ✅ NERVE core v0.1
-- ✅ Binary frame-based IPC
-- ✅ Streaming semantics
-- ✅ Cooperative CANCEL
-- ✅ Unix socket integration
-
-</td>
-<td width="33%" valign="top">
-
-#### 🟢 **WORKER SYSTEM**
-
-- ✅ SEARCH routing (tested)
-- ✅ AI worker skeleton
-- ✅ Connection lifecycle
-- ✅ Task scaffolding
-- ✅ End-to-end validation
-
-</td>
-<td width="33%" valign="top">
-
-#### 🟢 **RELIABILITY**
-
-- ✅ Production-grade
-- ✅ Memory safe
-- ✅ Deterministic
-- ��� Observable
-- ✅ Documented
-
-</td>
-</tr>
-</table>
-
-<br>
-
-<div align="center">
-
-```
-┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
-┃  This foundation is stable and production-grade.     ┃
-┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
-```
-
-</div>
-
-<br>
+| | |
+|---|---|
+| **Frame** | A fixed 20-byte little-endian header: `magic · version · type · flags · request_id · payload_len` |
+| **Payload** | Bounded at 1 MiB per frame, with up to 1,024 requests in flight |
+| **Semantics** | Streaming first (`STREAM` / `FINAL` flags) and immediate cancellation |
+| **Decoding** | Single pass, using borrowed (zero-copy) frames |
+| **Transports** | WebSocket for the browser and Unix domain sockets for local tools, sharing one dispatch path |
+| **Security** | A per-install token and an Origin check at the WebSocket handshake |
+| **Latency** | About 19 µs round-trip in local benchmarks |
 
 ---
 
-<br>
+## Model lifecycle
 
-<div align="center">
+The L1 and L2 models are LoRA adapters that sit on top of one shared base model. They're trained by a config-driven pipeline and replaced on users' machines without restarting the daemon.
 
-## 📦 **REPOSITORY ARCHITECTURE**
-
-</div>
-
-<br>
-
-```
-anvesha-systems/
-│
-├─ 🔧 nerve-core ─────────────┬─► Core IPC engine
-│                              ├─► Routing & streaming
-│                              └─► Cancellation semantics
-│
-├─ 📋 nerve-protocol ─────────┬─► Protocol definitions
-│                              ├─► Frame specifications
-│                              └─► Message types & limits
-│
-└─ 🤖 nerve-ai-worker ────────┬─► Local LLM worker
-                               ├─► Token streaming via NERVE
-                               └─► [🔶 IN PROGRESS]
+```mermaid
+flowchart LR
+    subgraph Train["anvesha-training-pipeline"]
+        DP["data-prep<br/>Rust"] --> TR["4-bit LoRA fine-tune<br/>GGUF export"] --> EV["eval<br/>Rust · PROMOTE / REJECT"]
+    end
+    EV --> HF[("Adapter registry<br/>+ manifest")]
+    HF --> UP["daemon updater<br/>download · SHA-256 verify"]
+    UP --> SW["atomic rename swap<br/>active → previous"]
+    SW --> RB["one-step rollback"]
 ```
 
-<br>
+- **Per-request adapters.** Each request loads its adapter (about 80 MB) and frees it afterwards, so the base model stays resident and peak memory is the base model plus one adapter.
+- **Swaps are atomic `rename` operations, not copies.** An `sha256.json` ledger lets anyone verify the files on disk.
+- **A rollback can always be reversed.** Running it twice re-applies the update.
+- **Release cadence.** New L1 and L2 adapters are planned for release about every 15 days. The daemon's updater already checks the manifest every 24 hours (configurable), so each release reaches users within a day with no restart.
 
 ---
 
-<br>
+## Repositories
 
-<div align="center">
+**Protocol**
 
-## 🗺️ **DEVELOPMENT ROADMAP**
+| Repo | What it does | Status |
+|---|---|---|
+| [`nerve`](https://github.com/anvesha-systems/nerve) | `nerve-ipc`: wire format, codec, message schema and limits | v0.2 · on crates.io |
+| [`nerve-core`](https://github.com/anvesha-systems/nerve-core) | `nerve-ipc-core`: auth, request lifecycle, cancellation, WebSocket and Unix domain socket servers | v0.1 · on crates.io |
 
-</div>
+**Client**
 
-<br>
+| Repo | What it does | Status |
+|---|---|---|
+| `anvesha-client-core` 🔒 | A Rust client core compiled to native code and to WASM. It handles NERVE encoding, request IDs and input sanitisation | Working |
+| `anvesha-extension-core` 🔒 | A TypeScript layer that wires the WASM client to a WebSocket transport. TypeScript never builds raw frames | Working |
+| [`Anvesha_Extension`](https://github.com/anvesha-systems/Anvesha_Extension) | Phase 1 prototype: a Rust → WASM sanitiser that strips prompt injection, and in-browser WebLLM | Prototype |
 
-```
-TIMELINE
-────────────────────────────────────────────────────────────────
-```
+**Daemon & inference**
 
-<details>
-<summary><b>📅 Q1 2026 — NEAR TERM</b></summary>
+| Repo | What it does | Status |
+|---|---|---|
+| `anvesha-daemon` 🔒 | The local daemon: L1 → search → L2 orchestration, Ollama or llama.cpp backends, adapter hot-swap and an updater | Working |
+| `nerve-ai-worker` 🔒 | A standalone native inference worker over Unix domain sockets | Early stage |
+| `anvesha-training-pipeline` 🔒 | A config-driven LoRA training pipeline: Rust data-prep and eval, Python training, GGUF export | Working |
 
-<br>
+**Search**
 
-```diff
-+ WebLLM / local LLM integration
-+ Real token streaming through NERVE
-+ AI firewall (hard limits, kill switches)
-+ Offline demo (network disabled)
-```
+| Repo | What it does | Status |
+|---|---|---|
+| [`anvesha_crawler`](https://github.com/anvesha-systems/anvesha_crawler) | A multi-threaded Rust crawler with a priority URL frontier, deduplication and per-domain rate limits | Core working, mock data |
+| [`nerve-search-adapter`](https://github.com/anvesha-systems/nerve-search-adapter) | A search capability adapter. Takes `SEARCH_QUERY`, streams back `SEARCH_RESULT` and honours `CANCEL` | v0.1 |
 
-**Goal:** Fully functional local LLM inference with NERVE
+**Web**
 
-</details>
+| Repo | What it does | Status |
+|---|---|---|
+| [`anvesha`](https://github.com/anvesha-systems/anvesha) | The project website (React, TypeScript, Vite) | Live |
 
-<details>
-<summary><b>📅 Q2-Q3 2026 — MEDIUM TERM</b></summary>
-
-<br>
-
-```diff
-+ Agentic task execution (non-stub)
-+ Search → AI pipelines
-+ Browser-side integration
-+ Better observability for agent workflows
-```
-
-**Goal:** Complete search-to-AI pipeline locally
-
-</details>
-
-<details>
-<summary><b>📅 2027+ — LONG TERM</b></summary>
-
-<br>
-
-```diff
-+ Fully local AI browser workflows
-+ Privacy-first automation
-+ Composable local intelligence services
-```
-
-**Goal:** Complete local-first AI ecosystem
-
-</details>
-
-<br>
+🔒 = private while under active development
 
 ---
 
-<br>
+## Where things stand
 
-<div align="center">
+**Working**
+- The NERVE protocol and runtime, published as two crates
+- End to end: a query goes from the WASM client to the daemon, through L1, search and L2, and the answer streams back as tokens, with cancellation
+- Two inference backends: Ollama, and embedded llama.cpp with Metal and CUDA support
+- L1 and L2 LoRA adapters, swapped atomically, checked against SHA-256 hashes, with rollback
+- An automated pipeline that trains, evaluates and publishes adapters
+- Criterion benchmarks for adapter hot-swap and inference latency
 
-## 🧬 **DESIGN PRINCIPLES**
-
-```
-┌────────────┬────────────┬────────────┬────────────┬────────────┐
-│  LOCAL     │  PRIVACY   │  LOW       │  EXPLICIT  │  SYSTEMS   │
-│  FIRST     │  BY ARCH   │  LATENCY   │  CONTROL   │  CORRECT   │
-├────────────┼────────────┼────────────┼────────────┼────────────┤
-│  Offline   │  Not       │  By        │  Cancel    │  Over      │
-│  by        │  policy    │  design    │  anytime   │  hype      │
-│  default   │            │            │            │            │
-└────────────┴────────────┴────────────┴────────────┴────────────┘
-```
-
-</div>
-
-<br>
-
-<table>
-<tr>
-<td align="center" width="20%">
-
-### 🏠
-
-**LOCAL-FIRST**
-
-```
-Device
-  ↓
-Data
-  ↓
-Control
-```
-
-No cloud required
-
-</td>
-<td align="center" width="20%">
-
-### 🏗️
-
-**ARCHITECTURE**
-
-```
-Design
-  ↓
-Enforce
-  ↓
-Verify
-```
-
-Not promises
-
-</td>
-<td align="center" width="20%">
-
-### ⚡
-
-**PERFORMANCE**
-
-```
-Binary
-  ↓
-Streaming
-  ↓
-Fast
-```
-
-Deterministic latency
-
-</td>
-<td align="center" width="20%">
-
-### 🎛️
-
-**CONTROL**
-
-```
-Start
-  ↓
-Observe
-  ↓
-Cancel
-```
-
-Always in your hands
-
-</td>
-<td align="center" width="20%">
-
-### 🔬
-
-**CORRECTNESS**
-
-```
-Prove
-  ↓
-Test
-  ↓
-Ship
-```
-
-Foundations matter
-
-</td>
-</tr>
-</table>
-
-<br>
+**Next**
+- Deriving search queries privately from page context (V1 sends only the user's own query)
+- Packaging the browser extension for production
+- Anvesha Search: indexing real crawled data in place of the mock data
+- A native inference worker over Unix domain sockets
+- A scheduled 15-day release cycle for retrained adapters
 
 ---
 
-<br>
-
 <div align="center">
 
-## 👥 **WHO BUILDS THIS**
-
-</div>
-
-<br>
-
-<table>
-<tr>
-<td width="50%">
-
-### 🛠️ **Our Focus**
-
-```yaml
-Engineering: 
-  - Systems programming
-  - Low-latency infrastructure
-  - Security-aware design
-  - Long-term reliability
-
-Philosophy:
-  - Foundations first
-  - Products second
-  - Users always
-```
-
-</td>
-<td width="50%">
-
-### 🤝 **Collaboration Welcome**
-
-We work with engineers who value:
-
-```javascript
-const ideal_collaborator = {
-  clarity: true,
-  correctness: true,
-  long_term_thinking: true,
-  systems_mindset: true,
-  user_sovereignty: true
-};
-```
-
-</td>
-</tr>
-</table>
-
-<br>
-
----
-
-<br>
-
-<div align="center">
-
-## 📊 **CURRENT STATUS**
-
-```
-┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
-┃  STATUS: ACTIVE DEVELOPMENT                  ┃
-┃  ────────────────────────────────────────    ┃
-┃  ✅ Core infrastructure: STABLE              ┃
-┃  🔶 Product layers: EVOLVING                 ┃
-┃  🚀 Shipping: INCREMENTAL                    ┃
-┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
-```
-
-</div>
-
-<br>
-
----
-
-<br>
-
-<div align="center">
-
-```
-╔══════════════════════════════════════════════════════════════════════════════╗
-║                                                                              ║
-║                         💬 IN ONE LINE                                       ║
-║                                                                              ║
-║     Anvesha Systems builds local, controllable intelligence —               ║
-║     because AI should serve users, not observe them.                        ║
-║                                                                              ║
-╚══════════════════════════════════════════════════════════════════════════════╝
-```
-
-<br>
-
----
-
-<br>
-
-<sub>Built with 🔐 privacy • ⚡ performance • 💪 control</sub>
+Built by [**Shreyas BK**](https://github.com/shreyas-bk24) · Rust systems engineer
 
 </div>

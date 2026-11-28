@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="https://raw.githubusercontent.com/anvesha-systems/.github/main/profile/banner.png" alt="Anvesha Systems: local-first AI search" width="100%"/>
+<img src="https://raw.githubusercontent.com/profile/banner.png" alt="Anvesha Systems: local-first AI search" width="100%"/>
 
 ### Local-first AI search: retrieval and LLM inference running on your own machine
 
